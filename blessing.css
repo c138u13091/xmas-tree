@@ -1,0 +1,321 @@
+/* ==========================================================
+   拾光圣诞 · 祝福层 v3
+   · 位置右移，给圣诞树留出空隙
+   · 内置可编辑面板（文案 / 收件人 / 署名 / 速度 / 效果）
+   4 种入场：fx-1 打字机 / fx-2 光晕渐显 / fx-3 星芒点亮 / fx-4 逐行落下
+   ========================================================== */
+
+#blessing{
+  --gold:#f6e3bd;
+  --gold-soft:rgba(246,227,189,.66);
+  --gold-line:rgba(214,178,110,.72);
+  position:fixed;
+  right:5vw; top:50%;
+  transform:translateY(-50%);
+  width:min(29vw,430px);
+  z-index:8;
+  pointer-events:none;
+  text-align:left;
+  font-family:"Ma Shan Zheng","KaiTi","STKaiti","楷体",serif;
+}
+
+#blessing .bl-halo{
+  position:absolute; left:-24%; top:-32%; right:-18%; bottom:-32%;
+  background:radial-gradient(closest-side,rgba(255,206,140,.12),rgba(255,206,140,0) 70%);
+  filter:blur(5px);
+  opacity:0;
+  animation:blHalo 2.8s ease .1s forwards;
+}
+
+#blessing .bl-title{
+  margin:0 0 4px;
+  font-family:"Great Vibes","Segoe Script","Brush Script MT",cursive;
+  font-weight:400;
+  font-size:clamp(38px,3vw,56px);
+  line-height:1.15;
+  background:linear-gradient(96deg,#fff4d8,#e8c489 42%,#f7e6bf 72%,#cfa966);
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 2px 14px rgba(255,196,110,.35));
+  opacity:0;
+  transform:translateY(10px);
+  animation:blTitle 1.3s cubic-bezier(.22,.8,.28,1) .15s forwards;
+}
+
+#blessing .bl-to{
+  margin:0 0 18px;
+  font-size:clamp(15px,1.1vw,18px);
+  letter-spacing:.16em;
+  color:var(--gold-soft);
+}
+#blessing .bl-to .ch{display:inline-block; opacity:0}
+
+#blessing .bl-line{
+  display:block;
+  margin:0 0 6px;
+  font-size:clamp(15px,1.12vw,19px);
+  line-height:1.95;
+  letter-spacing:.09em;
+  color:var(--gold);
+  text-shadow:0 0 16px rgba(255,200,120,.16);
+}
+#blessing .ch{
+  display:inline-block;
+  opacity:0;
+  will-change:opacity,transform,filter;
+}
+
+#blessing .bl-sign{
+  margin-top:22px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .9s ease, transform .9s ease;
+}
+#blessing .bl-sign i{
+  display:block; width:0; height:1px;
+  background:linear-gradient(90deg,rgba(214,178,110,0),var(--gold-line));
+  transition:width 1s cubic-bezier(.2,.8,.3,1) .12s;
+}
+#blessing .bl-sign b{
+  font-weight:400;
+  font-size:clamp(13px,.95vw,15px);
+  letter-spacing:.2em;
+  color:var(--gold-soft);
+  white-space:nowrap;
+}
+#blessing .bl-sign.on{opacity:1; transform:none}
+#blessing .bl-sign.on i{width:44px}
+
+/* 编辑入口 */
+#blessing .bl-edit{
+  pointer-events:auto;
+  margin-top:18px;
+  font-family:"Microsoft YaHei",sans-serif;
+  font-size:11.5px; letter-spacing:.14em;
+  color:rgba(246,227,189,.5);
+  background:transparent;
+  border:1px solid rgba(217,185,120,.18);
+  border-radius:999px;
+  padding:5px 14px;
+  cursor:pointer;
+  opacity:0;
+  transition:.25s;
+  animation:blFadeIn .8s ease 2.2s forwards;
+}
+#blessing .bl-edit:hover{
+  color:#f8ecd2; border-color:rgba(217,185,120,.55);
+  background:rgba(217,185,120,.08);
+}
+
+/* ========== fx-1 打字机 ========== */
+#blessing.fx-1 .ch{transition:opacity .1s linear}
+#blessing.fx-1 .ch.on{opacity:1}
+#blessing .bl-caret{
+  display:inline-block;
+  width:2px; height:.95em;
+  margin-left:2px;
+  vertical-align:-.1em;
+  background:rgba(246,227,189,.9);
+  box-shadow:0 0 10px rgba(255,200,120,.85);
+  animation:blBlink 1s steps(1) infinite;
+}
+
+/* ========== fx-2 光晕渐显 ========== */
+#blessing.fx-2 .ch{animation:blBlurIn .95s cubic-bezier(.22,.8,.28,1) both}
+
+/* ========== fx-3 星芒点亮 ========== */
+#blessing.fx-3 .ch{animation:blSpark .85s cubic-bezier(.2,.9,.3,1.25) both}
+
+/* ========== fx-4 逐行落下 ========== */
+#blessing.fx-4 .bl-line{opacity:0; animation:blLineIn .9s cubic-bezier(.2,.8,.25,1) both}
+#blessing.fx-4 .ch{animation:blCharSoft .8s ease both}
+
+@keyframes blHalo{to{opacity:1}}
+@keyframes blFadeIn{to{opacity:1}}
+@keyframes blTitle{to{opacity:1; transform:none}}
+@keyframes blBlink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+@keyframes blBlurIn{
+  from{opacity:0; filter:blur(10px); transform:translateY(14px) scale(.97)}
+  to  {opacity:1; filter:blur(0);   transform:none}
+}
+@keyframes blSpark{
+  0%  {opacity:0; transform:scale(.3); text-shadow:0 0 0 rgba(255,214,140,0)}
+  55% {opacity:1; transform:scale(1.2); text-shadow:0 0 20px rgba(255,224,165,.95),0 0 40px rgba(255,186,88,.5)}
+  100%{opacity:1; transform:scale(1); text-shadow:0 0 12px rgba(255,200,120,.4)}
+}
+@keyframes blLineIn{
+  from{opacity:0; transform:translateY(18px); filter:blur(6px)}
+  to  {opacity:1; transform:none; filter:blur(0)}
+}
+@keyframes blCharSoft{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+/* ========== still ========== */
+#blessing.still .ch,
+#blessing.still .bl-title,
+#blessing.still .bl-line,
+#blessing.still .bl-halo{animation:none !important; opacity:1 !important; filter:none !important; transform:none !important}
+#blessing.still .bl-sign{opacity:1; transform:none; transition:none}
+#blessing.still .bl-sign i{width:44px; transition:none}
+#blessing.still .bl-caret,
+#blessing.still .bl-edit{display:none}
+
+/* ==========================================================
+   编辑面板
+   ========================================================== */
+#blEditor{position:fixed; inset:0; z-index:30; display:none}
+#blEditor.open{display:block}
+
+#blEditor .bl-mask{
+  position:absolute; inset:0;
+  background:rgba(4,10,8,.66);
+  backdrop-filter:blur(7px);
+  animation:blFadeIn .3s ease forwards;
+}
+
+#blEditor .bl-card{
+  position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  width:min(92vw,540px);
+  max-height:86vh; overflow:auto;
+  padding:26px 28px 22px;
+  border-radius:16px;
+  border:1px solid rgba(217,185,120,.3);
+  background:linear-gradient(158deg,rgba(23,38,31,.97),rgba(9,17,14,.98));
+  box-shadow:0 40px 90px -34px #000, inset 0 1px 0 rgba(255,255,255,.04);
+  color:#f3ead6;
+  font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+  animation:blCardIn .35s cubic-bezier(.2,.8,.25,1) both;
+}
+@keyframes blCardIn{from{opacity:0; transform:translate(-50%,-46%)} to{opacity:1; transform:translate(-50%,-50%)}}
+
+#blEditor h3{
+  margin:0 0 4px;
+  font-size:16px; font-weight:600; letter-spacing:.14em;
+  color:#f6e3bd;
+}
+#blEditor .bl-sub{
+  margin:0 0 18px;
+  font-size:11.5px; letter-spacing:.08em;
+  color:rgba(246,227,189,.45);
+}
+#blEditor .bl-close{
+  position:absolute; right:16px; top:14px;
+  width:26px; height:26px; line-height:1;
+  background:transparent; border:0; cursor:pointer;
+  color:rgba(246,227,189,.45); font-size:18px;
+}
+#blEditor .bl-close:hover{color:#f6e3bd}
+
+#blEditor .bl-field{margin-bottom:14px}
+#blEditor label{
+  display:block; margin-bottom:6px;
+  font-size:11.5px; letter-spacing:.12em;
+  color:rgba(246,227,189,.6);
+}
+#blEditor input[type=text],
+#blEditor textarea,
+#blEditor select{
+  width:100%;
+  font-family:inherit; font-size:13.5px; line-height:1.7;
+  color:#f8f0dc;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(217,185,120,.22);
+  border-radius:9px;
+  padding:9px 12px;
+  outline:none;
+  transition:.2s;
+}
+#blEditor textarea{resize:vertical; min-height:138px}
+#blEditor input:focus,
+#blEditor textarea:focus,
+#blEditor select:focus{
+  border-color:rgba(217,185,120,.65);
+  background:rgba(255,255,255,.06);
+  box-shadow:0 0 0 3px rgba(217,185,120,.12);
+}
+#blEditor select{appearance:none; cursor:pointer}
+#blEditor .bl-row{display:flex; gap:12px}
+#blEditor .bl-row > *{flex:1}
+
+#blEditor input[type=range]{
+  width:100%; accent-color:#d9b978; cursor:pointer;
+}
+#blEditor .bl-speed{
+  display:flex; align-items:center; gap:12px;
+}
+#blEditor .bl-speed output{
+  flex:none; font-size:12px; color:rgba(246,227,189,.7);
+  font-family:Consolas,monospace;
+  min-width:74px; text-align:right;
+}
+
+#blEditor .bl-actions{
+  display:flex; align-items:center; gap:10px;
+  margin-top:20px;
+}
+#blEditor .bl-actions .grow{flex:1}
+#blEditor button.bl-btn{
+  font:inherit; font-size:13px; letter-spacing:.08em;
+  padding:9px 20px; border-radius:999px; cursor:pointer;
+  border:1px solid rgba(217,185,120,.3);
+  background:transparent; color:rgba(246,227,189,.8);
+  transition:.2s;
+}
+#blEditor button.bl-btn:hover{border-color:rgba(217,185,120,.7); color:#f8f0dc}
+#blEditor button.bl-btn.primary{
+  border:0; color:#0d1a14; font-weight:700;
+  background:linear-gradient(135deg,#f7e3b4,#d9b978);
+  box-shadow:0 10px 26px -12px rgba(217,185,120,.9);
+}
+#blEditor button.bl-btn.primary:hover{filter:brightness(1.06)}
+#blEditor .bl-tip{
+  margin-top:12px; font-size:11px; letter-spacing:.06em;
+  color:rgba(246,227,189,.35);
+}
+
+/* ========== 演示切换器（并入正式版时整段删除） ========== */
+#blSwitch{
+  position:fixed; left:16px; bottom:18px; z-index:9;
+  display:flex; gap:5px; align-items:center; flex-wrap:wrap;
+  max-width:calc(50vw - 90px);
+  font-family:"Microsoft YaHei",sans-serif;
+}
+#blSwitch button{
+  font:inherit; font-size:10px; letter-spacing:.04em;
+  color:rgba(240,232,210,.62);
+  background:rgba(14,28,22,.55);
+  border:1px solid rgba(217,185,120,.22);
+  border-radius:999px; padding:3px 8px; cursor:pointer;
+  backdrop-filter:blur(6px); transition:.22s;
+}
+#blSwitch button:hover{color:#f8ecd2; border-color:rgba(217,185,120,.5)}
+#blSwitch button.active{
+  color:#0d1a14; font-weight:700;
+  background:linear-gradient(135deg,#f5dfae,#d9b978);
+  border-color:transparent;
+  box-shadow:0 6px 18px -8px rgba(217,185,120,.9);
+}
+
+@media (max-width:1400px){
+  #blessing{right:2.8vw; width:min(26vw,380px)}
+}
+@media (max-width:1100px){
+  #blessing{right:2.2vw; width:min(28vw,340px)}
+}
+@media (max-width:1300px){
+  #blSwitch{flex-direction:column; align-items:flex-start; gap:3px; max-width:none}
+}
+@media (max-width:820px){
+  #blessing{
+    right:auto; left:8px; top:auto; bottom:92px;
+    transform:none; width:min(30vw,160px);
+    text-align:left;
+  }
+  #blessing .bl-title{font-size:clamp(20px,4.2vw,26px); margin-bottom:2px}
+  #blessing .bl-to{font-size:11px; letter-spacing:.08em; margin-bottom:10px}
+  #blessing .bl-line{font-size:13px; line-height:1.75; letter-spacing:.04em; margin-bottom:4px}
+  #blessing .bl-sign{margin-top:12px; font-size:10px; flex-wrap:wrap; gap:5px}
+}
